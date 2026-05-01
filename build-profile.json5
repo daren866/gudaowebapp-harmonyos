@@ -1,0 +1,67 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "release",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "G:/Gudaobaiban.p12",
+          "storePassword": "0000001FA58FDE7D92D297D20C0F5D91ACE0751DEE55D0ED38FF5621EDC1941AA5EA57C2D8BD6E5C06AA44FD1E0805",
+          "keyAlias": "Gudao",
+          "keyPassword": "0000001FFCDD1EBC6567124E277365652E835A7709B11E42386EF71F00FCD79C39E1B0D28502463E5939AC4B7675D5",
+          "signAlg": "SHA256withECDSA",
+          "profile": "G:/GudaobaibanRelease.p7b",
+          "certpath": "G:/gudaobaiban.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "release",
+        "signingConfig": "release",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "6.1.1(24)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      },
+      {
+        "name": "default",
+        "signingConfig": "release",
+        "targetSdkVersion": "6.1.1(24)",
+        "compatibleSdkVersion": "6.1.0(23)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "release",
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

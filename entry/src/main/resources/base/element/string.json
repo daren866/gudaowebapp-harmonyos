@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "description"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "label"
+    },
+    {
+      "name": "media_read_reason",
+      "value": "需要读取媒体文件权限以保存图片到图库"
+    },
+    {
+      "name": "media_write_reason",
+      "value": "需要写入媒体文件权限以保存图片到图库"
+    },
+    {
+      "name": "write_imagevideo_reason",
+      "value": "需要写入图片和视频权限以保存图片到图库"
+    }
+  ]
+}
