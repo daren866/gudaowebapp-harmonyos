@@ -75,34 +75,7 @@ struct WebViewPage {
           // 获取上下文
           const context: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
           
-          // 请求写入媒体权限
-          try {
-            const atManager = abilityAccessCtrl.createAtManager();
-            const permissions: Array<Permissions> = ['ohos.permission.WRITE_MEDIA'];
-            
-            console.log('开始请求写入媒体权限...');
-            const grantStatus = await atManager.requestPermissionsFromUser(context, permissions);
-            console.log('权限请求结果：', JSON.stringify(grantStatus));
-            
-            if (grantStatus.authResults[0] !== 0) {
-              // 用户拒绝了权限
-              promptAction.showToast({
-                message: '保存图片需要媒体写入权限，请在设置中授予权限',
-                duration: 3000
-              });
-              return;
-            }
-            
-            console.log('写入媒体权限已授予');
-          } catch (error) {
-            const err = error as BusinessError;
-            console.error('请求权限失败：', err);
-            promptAction.showToast({
-              message: '请求权限失败：' + err.message,
-              duration: 3000
-            });
-            return;
-          }
+          // 不需要请求权限，使用showAssetsCreationDialog方法保存图片
           
           // 创建临时文件到应用沙箱目录
           const cacheDir: string = context.cacheDir;
@@ -126,52 +99,49 @@ struct WebViewPage {
           await fileIo.write(tempFile.fd, buffer);
           await fileIo.close(tempFile.fd);
           
-          // 使用createAsset方法创建图片资源
+          // 使用showAssetsCreationDialog方法保存图片（无需权限）
           const phAccessHelper = photoAccessHelper.getPhotoAccessHelper(context);
           
           try {
-            console.log('开始创建图片资源，文件扩展名：' + fileExtension);
+            console.log('开始保存图片到图库，文件扩展名：' + fileExtension);
             
-            // 使用回调版本的createAsset
-            const resultUri: string = await new Promise<string>((resolve, reject) => {
-              phAccessHelper.createAsset(
-                photoAccessHelper.PhotoType.IMAGE,
-                fileExtension,
-                {
-                  title: `fusion_saved_${timestamp}`
-                },
-                (error: BusinessError, uri: string) => {
-                  if (error) {
-                    console.error('createAsset回调失败，错误代码：', error.code);
-                    console.error('createAsset回调失败，错误消息：', error.message);
-                    reject(error);
-                  } else {
-                    console.log('createAsset回调成功，URI：' + uri);
-                    resolve(uri);
-                  }
-                }
-              );
-            });
+            // 将临时文件路径转换为URI
+            const srcFileUri: string = fileUri.getUriFromPath(tempFilePath);
+            console.log('源文件URI：' + srcFileUri);
             
-            console.log('图片资源创建成功，URI：' + resultUri);
+            // 准备保存配置
+            const photoCreationConfigs: Array<photoAccessHelper.PhotoCreationConfig> = [
+              {
+                fileNameExtension: fileExtension,
+                photoType: photoAccessHelper.PhotoType.IMAGE,
+                title: `fusion_saved_${timestamp}`,
+                subtype: photoAccessHelper.PhotoSubtype.DEFAULT
+              }
+            ];
             
-            // 打开文件并写入数据
-            const targetFile: fileIo.File = await fileIo.open(resultUri, fileIo.OpenMode.READ_WRITE);
-            console.log('文件打开成功，fd：' + targetFile.fd);
+            // 使用showAssetsCreationDialog保存图片
+            console.log('调用showAssetsCreationDialog保存图片...');
+            const desFileUris: Array<string> = await phAccessHelper.showAssetsCreationDialog(
+              [srcFileUri],
+              photoCreationConfigs
+            );
             
-            await fileIo.write(targetFile.fd, buffer);
-            console.log('数据写入成功');
-            
-            await fileIo.close(targetFile);
-            console.log('文件关闭成功');
-            
-            // 显示成功消息
-            promptAction.showToast({
-              message: `图片已成功保存到图库`,
-              duration: 3000
-            });
-            
-            console.log('图片保存成功，目标路径：' + resultUri);
+            if (desFileUris && desFileUris.length > 0) {
+              console.log('图片保存成功，目标URI：' + desFileUris[0]);
+              
+              // 显示成功消息
+              promptAction.showToast({
+                message: `图片已成功保存到图库`,
+                duration: 3000
+              });
+            } else {
+              console.error('保存图片失败：返回的URI数组为空');
+              promptAction.showToast({
+                message: '保存图片失败：未返回有效的文件URI',
+                duration: 3000
+              });
+              throw new Error('保存图片失败：未返回有效的文件URI');
+            }
             
           } catch (error) {
             const err = error as BusinessError;
@@ -182,7 +152,7 @@ struct WebViewPage {
             // 提供更友好的错误信息
             let errorMessage = '保存图片失败';
             if (err.code === 201) {
-              errorMessage = '保存图片失败：权限不足，请检查应用权限设置';
+              errorMessage = '保存图片失败：权限不足';
             } else if (err.code === 13900012) {
               errorMessage = '保存图片失败：权限被拒绝';
             } else if (err.code === 13900020) {
@@ -192,7 +162,7 @@ struct WebViewPage {
             }
             
             promptAction.showToast({
-              message: errorMessage + '，错误代码：' + err.code,
+              message: errorMessage + (err.code ? '，错误代码：' + err.code : ''),
               duration: 3000
             });
             
@@ -246,6 +216,15 @@ struct WebViewPage {
         // .scrollBar(BarState.Auto)
         // 滚动方式
         .overScrollMode(OverScrollMode.NEVER)
+        // 页面加载完成后执行 JavaScript
+        .onPageEnd(() => {
+          console.log('Web页面加载完成，注入OpenHarmony标记');
+          try {
+            this.controller.runJavaScript('window.__IS_OPENHARMONY = true; console.log("OpenHarmony环境标记已设置");');
+          } catch (error) {
+            console.error('注入JavaScript失败：', error);
+          }
+        })
 
     }
     .width('100%')

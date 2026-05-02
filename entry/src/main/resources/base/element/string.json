@@ -6,19 +6,19 @@
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "Gudao白板"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "Gudao白板"
     },
     {
       "name": "media_read_reason",
-      "value": "需要读取媒体文件权限以保存图片到图库"
+      "value": "需要读取图片和视频权限以保存图片到图库"
     },
     {
       "name": "media_write_reason",
-      "value": "需要写入媒体文件权限以保存图片到图库"
+      "value": "需要短期写入图片和视频权限以保存图片到图库"
     },
     {
       "name": "write_imagevideo_reason",
