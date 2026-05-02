@@ -18,9 +18,20 @@ export default class EntryAbility extends UIAbility {
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
   }
 
-  onWindowStageCreate(windowStage: window.WindowStage): void {
+  async onWindowStageCreate(windowStage: window.WindowStage): Promise<void> {
     // Main window is created, set main page for this ability
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
+
+    // 设置窗口方向为横屏
+    try {
+      const mainWindow = await windowStage.getMainWindow();
+      if (mainWindow) {
+        mainWindow.setPreferredOrientation(window.Orientation.LANDSCAPE);
+        hilog.info(DOMAIN, 'testTag', 'Window orientation set to LANDSCAPE');
+      }
+    } catch (err) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to set window orientation. Cause: %{public}s', JSON.stringify(err));
+    }
 
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
